@@ -1,0 +1,9 @@
+
+build_order:
+  - establish kernel principles
+  - define phase specs
+  - define agent roles
+  - define schemas
+  - define runtime rules
+  - define project package flow
+  - connect downstream builders later

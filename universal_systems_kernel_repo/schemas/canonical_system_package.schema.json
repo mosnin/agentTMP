@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CanonicalSystemPackage",
+  "type": "object",
+  "required": [
+    "metadata",
+    "intent",
+    "success_model",
+    "candidates",
+    "selection",
+    "synthesis",
+    "audit",
+    "routing_state",
+    "evolution",
+    "outputs",
+    "handoff"
+  ],
+  "properties": {
+    "metadata": {
+      "type": "object"
+    },
+    "intent": {
+      "type": "object"
+    },
+    "success_model": {
+      "type": "object"
+    },
+    "candidates": {
+      "type": "array"
+    },
+    "selection": {
+      "type": "object"
+    },
+    "synthesis": {
+      "type": "object"
+    },
+    "audit": {
+      "type": "object"
+    },
+    "routing_state": {
+      "type": "object"
+    },
+    "evolution": {
+      "type": "array"
+    },
+    "outputs": {
+      "type": "object"
+    },
+    "handoff": {
+      "type": "object"
+    }
+  }
+}

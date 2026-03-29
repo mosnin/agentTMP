@@ -1,0 +1,15 @@
+
+metadata:
+  project_id: ""
+  created_at: ""
+intent:
+  raw_request: ""
+  objective: ""
+  desired_outcomes: []
+  known_constraints: []
+  implicit_constraints: []
+  consequence_level: ""
+  ambiguity_notes: []
+output_requirements:
+  required_artifacts: []
+  format_preferences: []

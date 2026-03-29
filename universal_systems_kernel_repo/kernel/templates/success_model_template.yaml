@@ -1,0 +1,18 @@
+
+success_model:
+  universal_backbone:
+    coherence: {}
+    completeness: {}
+    internal_consistency: {}
+    adaptability: {}
+    efficiency: {}
+    failure_awareness: {}
+    legibility: {}
+    implementability: {}
+  project_specific_dimensions: {}
+  tradeoff_priority: []
+  failure_conditions: []
+  pass_logic:
+    minimum_dimension_scores: {}
+    evidence_thresholds: {}
+    uncertainty_tolerances: {}

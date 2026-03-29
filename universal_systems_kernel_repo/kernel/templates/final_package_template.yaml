@@ -1,0 +1,25 @@
+
+metadata:
+  package_id: ""
+  project_id: ""
+  version: "0.1.0"
+  created_at: ""
+intent: {}
+success_model: {}
+candidates: []
+selection: {}
+synthesis: {}
+audit:
+  current_vector: {}
+  previous_vectors: []
+routing_state:
+  status: ""
+  current_phase: ""
+  reroute_target: ""
+evolution: []
+outputs:
+  blueprint_path: ""
+  manifest_path: ""
+handoff:
+  downstream_targets: []
+  notes: []

@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Intent",
+  "type": "object",
+  "required": [
+    "metadata",
+    "intent",
+    "output_requirements"
+  ],
+  "properties": {
+    "metadata": {
+      "type": "object"
+    },
+    "intent": {
+      "type": "object"
+    },
+    "output_requirements": {
+      "type": "object"
+    }
+  }
+}
