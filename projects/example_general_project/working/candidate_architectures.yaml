@@ -1,0 +1,86 @@
+candidates:
+  - candidate_id: "cand_01"
+    thesis: "modularity first"
+    summary: "Distributed adaptation across loosely coupled subsystems with explicit interface contracts; each module adapts locally and coordinates through a shared policy layer."
+    assumptions:
+      - "environment shifts are mostly local, so module-level adaptation resolves them without global redesign"
+      - "modules can operate on partial information without a shared global state store"
+      - "interface contracts can stay stable while module internals change"
+    structural_bias: "over-invests in interface definition and module autonomy"
+    advantages:
+      - "local change absorbs local variability"
+      - "modules evolve independently"
+      - "clear seams for testing and handoff"
+    liabilities:
+      - "cross-module coordination overhead"
+      - "risk of policy divergence between modules"
+      - "no single enforcement point for resilience"
+    subsystems:
+      - sensing
+      - coordination
+      - execution
+      - feedback
+    interfaces:
+      - "sensing -> coordination"
+      - "coordination -> execution"
+      - "execution -> feedback"
+      - "feedback -> coordination"
+    flows:
+      - "demand flow: sensing -> coordination -> execution"
+      - "adaptation flow: feedback -> coordination -> execution"
+
+  - candidate_id: "cand_02"
+    thesis: "simplicity first"
+    summary: "Minimal subsystem count with one central controller owning sensing interpretation, policy, and dispatch."
+    assumptions:
+      - "a single control plane with global state is acceptable and available"
+      - "variability is low-dimensional enough for one controller to reason about"
+      - "throughput fits through one coordination point without queuing collapse"
+    structural_bias: "over-invests in central legibility and control"
+    advantages:
+      - "lowest coordination overhead"
+      - "highest legibility"
+      - "fastest to implement"
+    liabilities:
+      - "central controller is a single point of failure"
+      - "monolithic adaptation logic grows brittle as variability rises"
+      - "scales poorly with environment dimensionality"
+    subsystems:
+      - controller
+      - execution
+    interfaces:
+      - "controller -> execution"
+      - "execution -> controller"
+    flows:
+      - "sense-decide-act loop through the controller"
+
+  - candidate_id: "cand_03"
+    thesis: "resilience first"
+    summary: "Redundant execution pathways partitioned into isolation cells, with a supervisor that detects, isolates, and restarts failed cells."
+    assumptions:
+      - "partial failure is frequent enough to justify standing redundancy"
+      - "capacity headroom for redundant pathways is affordable"
+      - "failures are detectable at cell boundaries"
+    structural_bias: "over-invests in containment and redundancy"
+    advantages:
+      - "failures degrade capacity instead of halting the system"
+      - "supervisor gives one enforcement point for containment"
+      - "recovery is a designed path, not an incident response"
+    liabilities:
+      - "standing redundancy cost"
+      - "supervisor adds a coordination layer"
+      - "adaptation is secondary to protection"
+    subsystems:
+      - sensing
+      - supervisor
+      - execution_cell_a
+      - execution_cell_b
+      - recovery
+    interfaces:
+      - "sensing -> supervisor"
+      - "supervisor -> execution_cell_a"
+      - "supervisor -> execution_cell_b"
+      - "recovery -> supervisor"
+    flows:
+      - "work flow: supervisor -> execution cells"
+      - "failure flow: cell fault -> supervisor isolation -> recovery restart"

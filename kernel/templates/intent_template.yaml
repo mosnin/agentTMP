@@ -1,0 +1,20 @@
+# Scaffold for projects/<id>/input/intent.yaml — see schemas/intent.schema.json
+metadata:
+  project_id: ""
+  created_at: ""
+intent:
+  raw_request: ""
+  objective: ""
+  desired_outcomes: []
+  known_constraints: []
+  implicit_constraints: []
+  consequence_level: ""   # low | medium | high
+  ambiguity_notes: []
+  # ambiguity_notes items:
+  # - question: ""
+  #   impact: ""
+  #   status: ""          # open | resolved | accepted_risk
+  #   resolution: ""
+output_requirements:
+  required_artifacts: []
+  format_preferences: []

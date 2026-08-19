@@ -1,0 +1,207 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CanonicalSystemPackage",
+  "description": "The single source of truth for one architecture project. Composed from the other schemas in this directory via relative $refs; validate with tools/validate.py, which resolves them.",
+  "type": "object",
+  "required": [
+    "metadata",
+    "intent",
+    "success_model",
+    "candidates",
+    "selection",
+    "synthesis",
+    "audit",
+    "routing_state",
+    "evolution",
+    "outputs",
+    "handoff"
+  ],
+  "additionalProperties": false,
+  "definitions": {
+    "phase_name": {
+      "type": "string",
+      "enum": [
+        "intent_compiler",
+        "success_model_generator",
+        "architecture_search",
+        "comparative_reasoning",
+        "structural_synthesis",
+        "audit_and_routing",
+        "packaging"
+      ]
+    }
+  },
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "required": ["package_id", "project_id", "version", "created_at"],
+      "additionalProperties": false,
+      "properties": {
+        "package_id": { "type": "string", "pattern": "^pkg_[a-z0-9_]{2,32}$" },
+        "project_id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_]{2,63}$" },
+        "version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "created_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "intent": { "$ref": "intent.schema.json#/properties/intent" },
+    "success_model": { "$ref": "success_model.schema.json#/properties/success_model" },
+    "candidates": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "$ref": "candidate_architecture.schema.json" },
+      "description": "Design Law 1: search before committing. Fewer than two candidates means no search happened."
+    },
+    "selection": {
+      "type": "object",
+      "required": ["chosen_candidate_id", "rationale"],
+      "additionalProperties": false,
+      "properties": {
+        "chosen_candidate_id": { "type": "string", "pattern": "^cand_[a-z0-9_]{2,32}$" },
+        "rationale": { "type": "string", "minLength": 20 },
+        "comparative_matrix": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 }
+          },
+          "description": "candidate_id -> dimension -> projected score. Produced by Phase 04."
+        },
+        "hybridization": {
+          "type": "object",
+          "required": ["parents", "grafts"],
+          "additionalProperties": false,
+          "properties": {
+            "parents": {
+              "type": "array",
+              "minItems": 2,
+              "items": { "type": "string", "pattern": "^cand_[a-z0-9_]{2,32}$" }
+            },
+            "grafts": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "required": ["from_candidate", "mechanism", "target_dimension"],
+                "additionalProperties": false,
+                "properties": {
+                  "from_candidate": { "type": "string" },
+                  "mechanism": { "type": "string", "minLength": 5 },
+                  "target_dimension": { "type": "string" },
+                  "compatibility_note": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "residual_uncertainties": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "synthesis": {
+      "type": "object",
+      "required": ["subsystems", "interfaces", "evolution_paths"],
+      "additionalProperties": false,
+      "properties": {
+        "subsystems": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "type": "string", "minLength": 3 }
+        },
+        "interfaces": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^.+ -> .+$" }
+        },
+        "flows": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "control_points": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "feedback_loops": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "failure_containment": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "evolution_paths": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" },
+          "description": "Phase 05 fail condition: an architecture with no evolution path is incomplete."
+        }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "required": ["current_vector"],
+      "additionalProperties": false,
+      "properties": {
+        "current_vector": { "$ref": "audit_vector.schema.json" },
+        "previous_vectors": {
+          "type": "array",
+          "items": { "$ref": "audit_vector.schema.json" }
+        }
+      }
+    },
+    "routing_state": {
+      "type": "object",
+      "required": ["status", "current_phase"],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["in_progress", "rerouting", "escalated", "finalized"]
+        },
+        "current_phase": { "$ref": "#/definitions/phase_name" },
+        "reroute_target": {
+          "anyOf": [
+            { "$ref": "#/definitions/phase_name" },
+            { "type": "string", "maxLength": 0 }
+          ],
+          "description": "Empty string when no reroute is pending."
+        },
+        "reroute_count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total reroutes so far. Compared against limits in runtime/threshold_logic.md."
+        }
+      }
+    },
+    "evolution": {
+      "type": "array",
+      "items": { "$ref": "evolution_ledger_entry.schema.json" }
+    },
+    "outputs": {
+      "type": "object",
+      "required": ["blueprint_path", "manifest_path"],
+      "additionalProperties": false,
+      "properties": {
+        "blueprint_path": { "type": "string", "minLength": 1 },
+        "manifest_path": { "type": "string", "minLength": 1 }
+      }
+    },
+    "handoff": {
+      "type": "object",
+      "required": ["downstream_targets"],
+      "additionalProperties": false,
+      "properties": {
+        "downstream_targets": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "notes": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

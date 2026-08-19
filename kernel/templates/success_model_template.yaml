@@ -1,0 +1,20 @@
+# Scaffold for projects/<id>/working/success_model.yaml — see schemas/success_model.schema.json
+# Every dimension needs: definition (project-specific), criteria (3-8 judgeable
+# rubric items), threshold (derived per runtime/threshold_logic.md).
+success_model:
+  universal_backbone:
+    coherence:            { definition: "", criteria: [], threshold: 0.70 }
+    completeness:         { definition: "", criteria: [], threshold: 0.70 }
+    internal_consistency: { definition: "", criteria: [], threshold: 0.70 }
+    adaptability:         { definition: "", criteria: [], threshold: 0.70 }
+    efficiency:           { definition: "", criteria: [], threshold: 0.70 }
+    failure_awareness:    { definition: "", criteria: [], threshold: 0.70 }
+    legibility:           { definition: "", criteria: [], threshold: 0.70 }
+    implementability:     { definition: "", criteria: [], threshold: 0.70 }
+  project_specific_dimensions: {}
+  tradeoff_priority: []
+  failure_conditions: []
+  pass_logic:
+    evidence_floor: 0.50       # by consequence level: low 0.40 / medium 0.50 / high 0.60
+    uncertainty_ceiling: 0.35  # by consequence level: low 0.45 / medium 0.35 / high 0.25
+    watch_margin: 0.05

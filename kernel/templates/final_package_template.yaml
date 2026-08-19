@@ -1,0 +1,48 @@
+# Scaffold for projects/<id>/output/final_system_package.yaml
+# Contract: schemas/canonical_system_package.schema.json (validate with tools/validate.py)
+metadata:
+  package_id: ""
+  project_id: ""
+  version: "0.1.0"
+  created_at: ""
+intent: {}          # inner intent object from the intent template
+success_model: {}   # inner success_model object from the success model template
+candidates: []      # at least 2 — see candidate_architecture_template.yaml
+selection:
+  chosen_candidate_id: ""
+  rationale: ""
+  comparative_matrix: {}
+  # hybridization:
+  #   parents: []
+  #   grafts:
+  #     - from_candidate: ""
+  #       mechanism: ""
+  #       target_dimension: ""
+  #       compatibility_note: ""
+  residual_uncertainties: []
+synthesis:
+  subsystems: []
+  interfaces: []      # "producer -> consumer"
+  flows: []
+  control_points: []
+  feedback_loops: []
+  failure_containment: []
+  evolution_paths: []
+audit:
+  current_vector:
+    iteration: 1
+    timestamp: ""
+    dimensions: {}    # every success-model dimension; see schemas/audit_vector.schema.json
+  previous_vectors: []
+routing_state:
+  status: ""          # in_progress | rerouting | escalated | finalized
+  current_phase: ""
+  reroute_target: ""
+  reroute_count: 0
+evolution: []         # see schemas/evolution_ledger_entry.schema.json
+outputs:
+  blueprint_path: ""
+  manifest_path: ""
+handoff:
+  downstream_targets: []
+  notes: []

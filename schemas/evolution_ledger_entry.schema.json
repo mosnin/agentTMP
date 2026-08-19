@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "EvolutionLedgerEntry",
+  "description": "Immutable record of one audit-triggered correction. Appended by Phase 06; never edited afterward.",
+  "type": "object",
+  "required": [
+    "iteration",
+    "failed_layer",
+    "weak_dimensions",
+    "reroute_target",
+    "mutation_applied",
+    "rationale",
+    "timestamp"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "iteration": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Audit iteration that triggered this correction."
+    },
+    "failed_layer": {
+      "type": "string",
+      "enum": [
+        "intent_compiler",
+        "success_model_generator",
+        "architecture_search",
+        "comparative_reasoning",
+        "structural_synthesis",
+        "audit_and_routing",
+        "packaging"
+      ],
+      "description": "Phase judged to have introduced the defect."
+    },
+    "weak_dimensions": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "type": "number", "minimum": 0, "maximum": 1 },
+      "description": "Failing dimension names mapped to their scores at time of failure."
+    },
+    "deltas": {
+      "type": "object",
+      "additionalProperties": { "type": "number", "minimum": -1, "maximum": 1 },
+      "description": "Score deltas for the weak dimensions versus the previous pass, when one exists."
+    },
+    "reroute_target": {
+      "type": "string",
+      "enum": [
+        "intent_compiler",
+        "success_model_generator",
+        "architecture_search",
+        "comparative_reasoning",
+        "structural_synthesis",
+        "audit_and_routing",
+        "packaging"
+      ]
+    },
+    "mutation_applied": {
+      "type": "string",
+      "minLength": 10,
+      "description": "The specific structural change made in response. 'Improved it' does not qualify."
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 10
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

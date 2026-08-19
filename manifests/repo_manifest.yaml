@@ -1,0 +1,15 @@
+repo:
+  name: universal_systems_kernel
+  purpose: pure general systems architecture engine
+  source_of_truth: canonical package yaml per project
+  license: MIT
+  validation: tools/validate.py against schemas/, run in CI
+  folders:
+    - docs
+    - kernel
+    - runtime
+    - schemas
+    - audits
+    - manifests
+    - projects
+    - tools

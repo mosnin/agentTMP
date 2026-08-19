@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Intent",
+  "description": "Compiled project intent. Produced by Phase 01 (Intent Compiler). Lives at projects/<id>/input/intent.yaml.",
+  "type": "object",
+  "required": ["metadata", "intent", "output_requirements"],
+  "additionalProperties": false,
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "required": ["project_id", "created_at"],
+      "additionalProperties": false,
+      "properties": {
+        "project_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9_]{2,63}$"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "intent": {
+      "type": "object",
+      "required": ["raw_request", "objective", "desired_outcomes", "consequence_level"],
+      "additionalProperties": false,
+      "properties": {
+        "raw_request": {
+          "type": "string",
+          "minLength": 10,
+          "description": "The user's request, verbatim. Never edited after capture."
+        },
+        "objective": {
+          "type": "string",
+          "minLength": 10,
+          "description": "One-sentence compiled objective. Must be testable against desired_outcomes."
+        },
+        "desired_outcomes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 3 }
+        },
+        "known_constraints": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 3 },
+          "description": "Constraints stated explicitly in the request."
+        },
+        "implicit_constraints": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 3 },
+          "description": "Constraints inferred by the Intent Analyst. Each is an assumption and must be auditable."
+        },
+        "consequence_level": {
+          "type": "string",
+          "enum": ["low", "medium", "high"],
+          "description": "Drives threshold adjustment and escalation policy. See runtime/threshold_logic.md."
+        },
+        "ambiguity_notes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["question", "status"],
+            "additionalProperties": false,
+            "properties": {
+              "question": { "type": "string", "minLength": 5 },
+              "impact": { "type": "string" },
+              "status": { "type": "string", "enum": ["open", "resolved", "accepted_risk"] },
+              "resolution": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "output_requirements": {
+      "type": "object",
+      "required": ["required_artifacts"],
+      "additionalProperties": false,
+      "properties": {
+        "required_artifacts": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "format_preferences": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    }
+  }
+}

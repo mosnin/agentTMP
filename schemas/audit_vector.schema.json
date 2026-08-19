@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AuditVector",
+  "description": "One audit pass over the package. Every dimension named in the success model (backbone + project specific) must appear. Values are produced by the procedure in audits/confidence_vector.md.",
+  "type": "object",
+  "required": ["iteration", "dimensions"],
+  "additionalProperties": false,
+  "definitions": {
+    "dimension_result": {
+      "type": "object",
+      "required": ["score", "evidence", "uncertainty", "delta", "status"],
+      "additionalProperties": false,
+      "properties": {
+        "score": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Mean of criterion values from the dimension's rubric in the success model."
+        },
+        "evidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Mean of per-criterion evidence tiers: 0.25 assertion, 0.50 cross-reference, 0.75 worked walkthrough, 1.00 external test/measurement."
+        },
+        "uncertainty": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "(1 - evidence) * (0.5 + 0.5 * fraction_of_criteria_judged_partial), rounded to 2dp."
+        },
+        "delta": {
+          "type": ["number", "null"],
+          "minimum": -1,
+          "maximum": 1,
+          "description": "score minus this dimension's score in the previous audit pass. null on the first pass."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pass", "watch", "fail"]
+        },
+        "criteria_results": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["criterion", "value", "evidence_tier"],
+            "additionalProperties": false,
+            "properties": {
+              "criterion": { "type": "string" },
+              "value": { "type": "number", "enum": [0, 0.5, 1] },
+              "evidence_tier": { "type": "number", "enum": [0.25, 0.5, 0.75, 1.0] },
+              "note": { "type": "string" }
+            }
+          }
+        },
+        "weakness_note": {
+          "type": "string",
+          "description": "Required in practice when status is fail: what is weak and where it was introduced."
+        },
+        "reroute_target": {
+          "type": "string",
+          "enum": [
+            "intent_compiler",
+            "success_model_generator",
+            "architecture_search",
+            "comparative_reasoning",
+            "structural_synthesis",
+            "audit_and_routing",
+            "packaging"
+          ],
+          "description": "Shallowest phase capable of fixing a failing dimension. See audits/reroute_logic.md."
+        }
+      }
+    }
+  },
+  "properties": {
+    "iteration": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "dimensions": {
+      "type": "object",
+      "minProperties": 8,
+      "additionalProperties": { "$ref": "#/definitions/dimension_result" },
+      "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" },
+      "description": "Must contain at least the 8 universal backbone dimensions."
+    }
+  }
+}

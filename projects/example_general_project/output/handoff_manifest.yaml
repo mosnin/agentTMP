@@ -1,0 +1,13 @@
+handoff:
+  package: "projects/example_general_project/output/final_system_package.yaml"
+  package_version: "0.2.0"
+  downstream_targets:
+    - builder_layer
+    - operations_layer
+  required_artifacts:
+    - final_system_package.yaml
+    - system_blueprint.md
+  notes:
+    - "finalized at iteration 2 with no failing dimensions"
+    - "efficiency is on watch: overhead bounds are stated only for the demand flow; builders should measure adaptation and failure flow overhead early"
+    - "residual uncertainty: coordination overhead under sustained high variability is projected, not measured"

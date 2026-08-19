@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CandidateArchitecture",
+  "description": "One structural thesis produced by Phase 03 (Architecture Search). A candidate without assumptions and liabilities is not a candidate; it is an advertisement.",
+  "type": "object",
+  "required": ["candidate_id", "thesis", "summary", "assumptions", "advantages", "liabilities", "subsystems"],
+  "additionalProperties": false,
+  "properties": {
+    "candidate_id": {
+      "type": "string",
+      "pattern": "^cand_[a-z0-9_]{2,32}$"
+    },
+    "thesis": {
+      "type": "string",
+      "minLength": 5,
+      "description": "The structural bet this candidate makes, e.g. 'modularity first'."
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 20
+    },
+    "assumptions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 10 },
+      "description": "Conditions under which this candidate is the right answer. Checked during hybridization compatibility (Phase 04)."
+    },
+    "structural_bias": {
+      "type": "string",
+      "description": "What this candidate systematically over-invests in."
+    },
+    "advantages": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 5 }
+    },
+    "liabilities": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 5 },
+      "description": "Known weaknesses. A candidate with an empty liability list fails Phase 03 review."
+    },
+    "subsystems": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "type": "string", "minLength": 3 }
+    },
+    "interfaces": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^.+ -> .+$",
+        "description": "Directed edge 'producer -> consumer' between named subsystems or external actors."
+      }
+    },
+    "flows": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 5 }
+    }
+  }
+}

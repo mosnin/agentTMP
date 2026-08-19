@@ -1,0 +1,551 @@
+# Canonical system package for example_general_project.
+# Validates against schemas/canonical_system_package.schema.json (run tools/validate.py).
+# Audit numbers follow the procedure in audits/confidence_vector.md; thresholds follow
+# runtime/threshold_logic.md. The evolution ledger records one real reroute (iteration 1).
+
+metadata:
+  package_id: "pkg_001"
+  project_id: "example_general_project"
+  version: "0.2.0"
+  created_at: "2026-03-28T00:00:00Z"
+
+intent:
+  raw_request: "Create a system for managing a high variability environment with minimal supervision."
+  objective: "Design a system that maintains coherent operation under high environment variability with minimal human supervision."
+  desired_outcomes:
+    - "strong feedback"
+    - "legible control points"
+    - "clear handoff package"
+  known_constraints:
+    - "minimal human supervision during normal operation"
+  implicit_constraints:
+    - "adaptation decisions must be automated, since supervision is minimal"
+    - "the deliverable is an architecture package, not an implementation"
+  consequence_level: "medium"
+  ambiguity_notes:
+    - question: "How fast do environment shifts occur relative to one feedback cycle?"
+      impact: "drives responsiveness thresholds and sensing design"
+      status: "accepted_risk"
+      resolution: "assumed shifts are slower than one feedback cycle; recorded as a candidate assumption"
+
+success_model:
+  universal_backbone:
+    coherence:
+      definition: "Subsystem responsibilities and interfaces form one non-contradictory design story for the variability-management objective."
+      criteria:
+        - "Every subsystem has exactly one stated responsibility and no responsibility is orphaned"
+        - "Every interface endpoint is a declared subsystem or external actor"
+        - "No two sections of the package contradict each other about who owns a decision"
+        - "The selection rationale is consistent with the synthesized structure"
+      threshold: 0.70
+    completeness:
+      definition: "All 11 system primitives are represented for this system or explicitly marked not applicable."
+      criteria:
+        - "All 11 primitives from kernel/principles/01_system_primitives.md are addressed or waived with a reason"
+        - "Every desired outcome in the intent maps to at least one mechanism in the synthesis"
+        - "Inputs and outputs crossing the system boundary are enumerated"
+        - "Resource dependencies are named"
+      threshold: 0.70
+    internal_consistency:
+      definition: "Names, references, and claims agree across all package sections."
+      criteria:
+        - "Candidate ids referenced in selection exist in the candidate set"
+        - "Grafts recorded in selection appear in the synthesis"
+        - "Audit dimension names match the success model exactly"
+        - "Blueprint claims trace back to package fields"
+      threshold: 0.70
+    adaptability:
+      definition: "The system absorbs environment shifts through designed mechanisms rather than redesign."
+      criteria:
+        - "A named subsystem owns adaptation decisions and its inputs are defined"
+        - "Policy changes propagate without modifying more than one subsystem"
+        - "A worked walkthrough shows the system absorbing a defined environment shift"
+        - "Evolution paths name the trigger conditions that activate them"
+      threshold: 0.80
+    efficiency:
+      definition: "The objective is achieved with minimal structure; nothing exists that a simpler mechanism could replace."
+      criteria:
+        - "Each subsystem justifies its existence against a named dimension"
+        - "No interface exists whose removal would leave all flows intact"
+        - "Coordination overhead is bounded and stated for the main flows"
+        - "The design avoids duplicated capability across subsystems"
+      threshold: 0.75
+    failure_awareness:
+      definition: "Failure modes are identified per subsystem and interface, with containment wherever blast radius crosses a boundary."
+      criteria:
+        - "Each subsystem has stall, corrupt-output, and overload behavior analyzed or waived"
+        - "Each interface has a severed-edge behavior defined"
+        - "Containment mechanisms are named subsystems or interfaces, not adjectives"
+        - "At least one failure walkthrough traces detection to containment end to end"
+      threshold: 0.70
+    legibility:
+      definition: "An operator new to the system can locate control points and follow flows from the blueprint alone."
+      criteria:
+        - "Control points are enumerated with their owning subsystem"
+        - "Primary flows are traceable end to end through named subsystems"
+        - "Naming is consistent between package and blueprint"
+        - "No mechanism relies on undocumented behavior"
+      threshold: 0.70
+    implementability:
+      definition: "A downstream builder can start without re-deriving the architecture."
+      criteria:
+        - "Each subsystem is specified to the level of inputs, outputs, and owned state"
+        - "Interface contracts state what crosses each edge"
+        - "No step of the main flows depends on an unspecified capability"
+        - "The handoff manifest names every artifact a builder needs"
+      threshold: 0.70
+  project_specific_dimensions:
+    responsiveness:
+      definition: "The system reacts to environment shifts within one feedback cycle rather than accumulating lag."
+      criteria:
+        - "Detection latency of an environment shift is bounded by the sensing design"
+        - "The path from detection to policy change involves at most two subsystems"
+        - "Backpressure exists so overload degrades response time gracefully"
+      threshold: 0.70
+    resilience:
+      definition: "Component failure degrades capacity, never the whole system; recovery is a designed path."
+      criteria:
+        - "Execution is partitioned so one partition's failure cannot cascade"
+        - "A supervisor can isolate and restart a failed partition"
+        - "Recovery paths are designed and walked through, not assumed"
+        - "Loss of any single subsystem leaves a defined degraded mode"
+      threshold: 0.75
+  tradeoff_priority:
+    - adaptability
+    - resilience
+    - efficiency
+  failure_conditions:
+    - "The system requires human intervention more than once per adaptation cycle under normal variability"
+    - "A single execution cell failure halts all throughput"
+    - "Operators cannot determine from the blueprint which control point to use during an incident"
+  pass_logic:
+    evidence_floor: 0.50
+    uncertainty_ceiling: 0.35
+    watch_margin: 0.05
+
+candidates:
+  - candidate_id: "cand_01"
+    thesis: "modularity first"
+    summary: "Distributed adaptation across loosely coupled subsystems with explicit interface contracts; each module adapts locally and coordinates through a shared policy layer."
+    assumptions:
+      - "environment shifts are mostly local, so module-level adaptation resolves them without global redesign"
+      - "modules can operate on partial information without a shared global state store"
+      - "interface contracts can stay stable while module internals change"
+    structural_bias: "over-invests in interface definition and module autonomy"
+    advantages:
+      - "local change absorbs local variability"
+      - "modules evolve independently"
+      - "clear seams for testing and handoff"
+    liabilities:
+      - "cross-module coordination overhead"
+      - "risk of policy divergence between modules"
+      - "no single enforcement point for resilience"
+    subsystems:
+      - sensing
+      - coordination
+      - execution
+      - feedback
+    interfaces:
+      - "sensing -> coordination"
+      - "coordination -> execution"
+      - "execution -> feedback"
+      - "feedback -> coordination"
+    flows:
+      - "demand flow: sensing -> coordination -> execution"
+      - "adaptation flow: feedback -> coordination -> execution"
+  - candidate_id: "cand_02"
+    thesis: "simplicity first"
+    summary: "Minimal subsystem count with one central controller owning sensing interpretation, policy, and dispatch."
+    assumptions:
+      - "a single control plane with global state is acceptable and available"
+      - "variability is low-dimensional enough for one controller to reason about"
+      - "throughput fits through one coordination point without queuing collapse"
+    structural_bias: "over-invests in central legibility and control"
+    advantages:
+      - "lowest coordination overhead"
+      - "highest legibility"
+      - "fastest to implement"
+    liabilities:
+      - "central controller is a single point of failure"
+      - "monolithic adaptation logic grows brittle as variability rises"
+      - "scales poorly with environment dimensionality"
+    subsystems:
+      - controller
+      - execution
+    interfaces:
+      - "controller -> execution"
+      - "execution -> controller"
+    flows:
+      - "sense-decide-act loop through the controller"
+  - candidate_id: "cand_03"
+    thesis: "resilience first"
+    summary: "Redundant execution pathways partitioned into isolation cells, with a supervisor that detects, isolates, and restarts failed cells."
+    assumptions:
+      - "partial failure is frequent enough to justify standing redundancy"
+      - "capacity headroom for redundant pathways is affordable"
+      - "failures are detectable at cell boundaries"
+    structural_bias: "over-invests in containment and redundancy"
+    advantages:
+      - "failures degrade capacity instead of halting the system"
+      - "supervisor gives one enforcement point for containment"
+      - "recovery is a designed path, not an incident response"
+    liabilities:
+      - "standing redundancy cost"
+      - "supervisor adds a coordination layer"
+      - "adaptation is secondary to protection"
+    subsystems:
+      - sensing
+      - supervisor
+      - execution_cell_a
+      - execution_cell_b
+      - recovery
+    interfaces:
+      - "sensing -> supervisor"
+      - "supervisor -> execution_cell_a"
+      - "supervisor -> execution_cell_b"
+      - "recovery -> supervisor"
+    flows:
+      - "work flow: supervisor -> execution cells"
+      - "failure flow: cell fault -> supervisor isolation -> recovery restart"
+
+selection:
+  chosen_candidate_id: "cand_01"
+  rationale: >
+    cand_01 leads the priority-weighted ranking at 8.45 versus 8.23 (cand_02) and 8.08
+    (cand_03), driven by the top-weighted adaptability row (0.85 vs 0.50 and 0.65).
+    Its deficits below threshold were resilience (0.60 vs 0.75), failure_awareness
+    (0.60 vs 0.70), and efficiency (0.60 vs 0.75). The first two were repaired by
+    grafting cand_03's isolation-cell and supervisor mechanisms, which are compatible
+    with cand_01's no-shared-global-state assumption. The efficiency graft candidate
+    (cand_02's single control plane) was vetoed on assumption contradiction, so the
+    efficiency deficit was accepted into synthesis as a known weakness.
+  comparative_matrix:
+    cand_01:
+      coherence: 0.80
+      completeness: 0.70
+      internal_consistency: 0.80
+      adaptability: 0.85
+      efficiency: 0.60
+      failure_awareness: 0.60
+      legibility: 0.80
+      implementability: 0.70
+      responsiveness: 0.70
+      resilience: 0.60
+    cand_02:
+      coherence: 0.85
+      completeness: 0.60
+      internal_consistency: 0.90
+      adaptability: 0.50
+      efficiency: 0.90
+      failure_awareness: 0.50
+      legibility: 0.90
+      implementability: 0.85
+      responsiveness: 0.75
+      resilience: 0.50
+    cand_03:
+      coherence: 0.70
+      completeness: 0.70
+      internal_consistency: 0.70
+      adaptability: 0.65
+      efficiency: 0.50
+      failure_awareness: 0.90
+      legibility: 0.60
+      implementability: 0.60
+      responsiveness: 0.60
+      resilience: 0.90
+  hybridization:
+    parents:
+      - "cand_01"
+      - "cand_03"
+    grafts:
+      - from_candidate: "cand_03"
+        mechanism: "execution partitioned into isolation cells so one cell's failure cannot cascade"
+        target_dimension: "resilience"
+        compatibility_note: "cells live inside cand_01's execution boundary and share no state, consistent with the no-shared-global-state assumption"
+      - from_candidate: "cand_03"
+        mechanism: "supervision subsystem that detects, isolates, and restarts failed cells"
+        target_dimension: "failure_awareness"
+        compatibility_note: "supervision consumes the existing coordination -> execution edge; module autonomy inside cells is preserved"
+  residual_uncertainties:
+    - "efficiency deficit (0.60 vs threshold 0.75): donor mechanism from cand_02 (single central control plane) contradicts cand_01's no-shared-global-state assumption; graft vetoed, deficit carried into synthesis"
+    - "cross-module coordination overhead under sustained high variability is projected, not measured"
+
+synthesis:
+  subsystems:
+    - sensing
+    - coordination
+    - supervision
+    - execution_cell_a
+    - execution_cell_b
+    - feedback_and_adaptation
+  interfaces:
+    - "sensing -> coordination"
+    - "sensing -> feedback_and_adaptation"
+    - "coordination -> supervision"
+    - "supervision -> execution_cell_a"
+    - "supervision -> execution_cell_b"
+    - "execution_cell_a -> feedback_and_adaptation"
+    - "execution_cell_b -> feedback_and_adaptation"
+    - "feedback_and_adaptation -> coordination"
+  flows:
+    - "demand flow: sensing -> coordination -> supervision -> execution cells"
+    - "adaptation flow: execution cells -> feedback_and_adaptation -> coordination -> supervision"
+    - "failure flow: cell fault -> supervision isolation -> restart -> feedback_and_adaptation record"
+  control_points:
+    - "policy update gate, owned by feedback_and_adaptation on its edge to coordination"
+    - "cell isolation gate, owned by supervision"
+    - "audit trigger, owned by feedback_and_adaptation"
+  feedback_loops:
+    - "local: execution cell performance -> feedback_and_adaptation -> next policy update"
+    - "global: environment shift trend -> sensing -> feedback_and_adaptation -> coordination policy revision"
+    - "containment: fault pattern -> supervision -> isolation threshold adjustment"
+  failure_containment:
+    - "execution partitioned into cells; one cell failure reduces capacity, never halts flow"
+    - "supervision isolates a faulted cell before its outputs reach policy propagation"
+    - "coordination runs last-known-good policy when feedback_and_adaptation is unavailable"
+  evolution_paths:
+    - "split coordination by environment class when sensing shows two or more uncorrelated shift patterns for a sustained period"
+    - "add a third execution cell when sustained utilization of either cell exceeds its headroom target"
+    - "promote feedback_and_adaptation to per-cell adaptation when cells diverge in local conditions"
+
+audit:
+  current_vector:
+    iteration: 2
+    timestamp: "2026-03-28T00:25:00Z"
+    dimensions:
+      coherence:
+        score: 0.88
+        evidence: 0.63
+        uncertainty: 0.23
+        delta: 0.13
+        status: "pass"
+      completeness:
+        score: 0.88
+        evidence: 0.56
+        uncertainty: 0.28
+        delta: 0.13
+        status: "pass"
+      internal_consistency:
+        score: 0.88
+        evidence: 0.56
+        uncertainty: 0.28
+        delta: 0.00
+        status: "pass"
+      adaptability:
+        score: 0.88
+        evidence: 0.69
+        uncertainty: 0.19
+        delta: 0.25
+        status: "pass"
+        criteria_results:
+          - criterion: "A named subsystem owns adaptation decisions and its inputs are defined"
+            value: 1
+            evidence_tier: 0.75
+            note: "feedback_and_adaptation owns adaptation; inputs are cell telemetry and sensing trends"
+          - criterion: "Policy changes propagate without modifying more than one subsystem"
+            value: 1
+            evidence_tier: 0.75
+            note: "policy update gate walkthrough shows a policy change touching only coordination"
+          - criterion: "A worked walkthrough shows the system absorbing a defined environment shift"
+            value: 1
+            evidence_tier: 0.75
+            note: "demand-spike walkthrough traces detection through policy update to cell rebalancing"
+          - criterion: "Evolution paths name the trigger conditions that activate them"
+            value: 0.5
+            evidence_tier: 0.5
+            note: "the per-cell adaptation path added in iteration 2 has a looser trigger (cell divergence) than the other two"
+      efficiency:
+        score: 0.75
+        evidence: 0.63
+        uncertainty: 0.28
+        delta: 0.00
+        status: "watch"
+        criteria_results:
+          - criterion: "Each subsystem justifies its existence against a named dimension"
+            value: 1
+            evidence_tier: 0.75
+          - criterion: "No interface exists whose removal would leave all flows intact"
+            value: 0.5
+            evidence_tier: 0.5
+            note: "sensing -> feedback_and_adaptation carries only the global trend loop; candidate for merge"
+          - criterion: "Coordination overhead is bounded and stated for the main flows"
+            value: 0.5
+            evidence_tier: 0.5
+            note: "overhead stated only for the demand flow"
+          - criterion: "The design avoids duplicated capability across subsystems"
+            value: 1
+            evidence_tier: 0.75
+        weakness_note: "watch, not fail: overhead bounds missing for adaptation and failure flows; introduced in structural_synthesis"
+      failure_awareness:
+        score: 0.88
+        evidence: 0.75
+        uncertainty: 0.16
+        delta: 0.13
+        status: "pass"
+      legibility:
+        score: 0.88
+        evidence: 0.63
+        uncertainty: 0.23
+        delta: 0.00
+        status: "pass"
+      implementability:
+        score: 0.75
+        evidence: 0.56
+        uncertainty: 0.33
+        delta: 0.00
+        status: "pass"
+      responsiveness:
+        score: 0.75
+        evidence: 0.56
+        uncertainty: 0.33
+        delta: 0.00
+        status: "pass"
+      resilience:
+        score: 0.88
+        evidence: 0.69
+        uncertainty: 0.19
+        delta: 0.00
+        status: "pass"
+        criteria_results:
+          - criterion: "Execution is partitioned so one partition's failure cannot cascade"
+            value: 1
+            evidence_tier: 0.75
+            note: "cell partition walkthrough shows a fault contained in cell A with cell B unaffected"
+          - criterion: "A supervisor can isolate and restart a failed partition"
+            value: 1
+            evidence_tier: 0.75
+            note: "supervision isolation gate demonstrated in the failure flow walkthrough"
+          - criterion: "Recovery paths are designed and walked through, not assumed"
+            value: 0.5
+            evidence_tier: 0.5
+            note: "restart path walked through; state rehydration after restart only cross-referenced"
+          - criterion: "Loss of any single subsystem leaves a defined degraded mode"
+            value: 1
+            evidence_tier: 0.75
+            note: "degraded modes defined per subsystem in failure_containment"
+  previous_vectors:
+    - iteration: 1
+      timestamp: "2026-03-28T00:08:00Z"
+      dimensions:
+        coherence:
+          score: 0.75
+          evidence: 0.56
+          uncertainty: 0.33
+          delta: null
+          status: "pass"
+        completeness:
+          score: 0.75
+          evidence: 0.56
+          uncertainty: 0.33
+          delta: null
+          status: "pass"
+        internal_consistency:
+          score: 0.88
+          evidence: 0.56
+          uncertainty: 0.28
+          delta: null
+          status: "pass"
+        adaptability:
+          score: 0.63
+          evidence: 0.50
+          uncertainty: 0.31
+          delta: null
+          status: "fail"
+          criteria_results:
+            - criterion: "A named subsystem owns adaptation decisions and its inputs are defined"
+              value: 0.5
+              evidence_tier: 0.5
+              note: "adaptation decisions partly owned by coordination; no dedicated owner"
+            - criterion: "Policy changes propagate without modifying more than one subsystem"
+              value: 1
+              evidence_tier: 0.5
+              note: "policy update gate lets policy change without touching execution"
+            - criterion: "A worked walkthrough shows the system absorbing a defined environment shift"
+              value: 0
+              evidence_tier: 0.25
+              note: "no walkthrough of an absorbed environment shift exists"
+            - criterion: "Evolution paths name the trigger conditions that activate them"
+              value: 1
+              evidence_tier: 0.75
+              note: "both evolution paths carry concrete trigger conditions"
+          weakness_note: "no subsystem owns adaptation; structural_synthesis folded adaptation into coordination and omitted a feedback subsystem"
+          reroute_target: "structural_synthesis"
+        efficiency:
+          score: 0.75
+          evidence: 0.56
+          uncertainty: 0.33
+          delta: null
+          status: "watch"
+          criteria_results:
+            - criterion: "Each subsystem justifies its existence against a named dimension"
+              value: 1
+              evidence_tier: 0.5
+            - criterion: "No interface exists whose removal would leave all flows intact"
+              value: 0.5
+              evidence_tier: 0.5
+              note: "one status interface unused by any flow"
+            - criterion: "Coordination overhead is bounded and stated for the main flows"
+              value: 0.5
+              evidence_tier: 0.5
+              note: "stated only for the demand flow"
+            - criterion: "The design avoids duplicated capability across subsystems"
+              value: 1
+              evidence_tier: 0.75
+        failure_awareness:
+          score: 0.75
+          evidence: 0.63
+          uncertainty: 0.28
+          delta: null
+          status: "pass"
+        legibility:
+          score: 0.88
+          evidence: 0.63
+          uncertainty: 0.23
+          delta: null
+          status: "pass"
+        implementability:
+          score: 0.75
+          evidence: 0.56
+          uncertainty: 0.33
+          delta: null
+          status: "pass"
+        responsiveness:
+          score: 0.75
+          evidence: 0.56
+          uncertainty: 0.33
+          delta: null
+          status: "pass"
+        resilience:
+          score: 0.88
+          evidence: 0.69
+          uncertainty: 0.19
+          delta: null
+          status: "pass"
+
+routing_state:
+  status: "finalized"
+  current_phase: "packaging"
+  reroute_target: ""
+  reroute_count: 1
+
+evolution:
+  - iteration: 1
+    failed_layer: "structural_synthesis"
+    weak_dimensions:
+      adaptability: 0.63
+    reroute_target: "structural_synthesis"
+    mutation_applied: "split adaptation ownership out of coordination into a dedicated feedback_and_adaptation subsystem; added the policy update gate walkthrough and a demand-spike absorption walkthrough; added the per-cell adaptation evolution path"
+    rationale: "adaptability failed on the ownership and walkthrough criteria; the defect was introduced in synthesis, which folded adaptation into coordination, so the shallowest fixing phase is structural_synthesis. Score 0.63 also breached the overdrive line (threshold 0.80 - 0.15 = 0.65), so a focused adaptability pass ran before the general reroute"
+    timestamp: "2026-03-28T00:10:00Z"
+
+outputs:
+  blueprint_path: "projects/example_general_project/output/system_blueprint.md"
+  manifest_path: "projects/example_general_project/output/handoff_manifest.yaml"
+
+handoff:
+  downstream_targets:
+    - "builder_layer"
+    - "operations_layer"
+  notes:
+    - "finalized at iteration 2 with no failing dimensions"
+    - "efficiency remains on watch; see audit.current_vector.dimensions.efficiency.weakness_note"

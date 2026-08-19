@@ -1,0 +1,98 @@
+# Thresholds derived per runtime/threshold_logic.md:
+# base 0.70; +0.10 adaptability (priority 1); +0.05 resilience, efficiency (priority 2-3);
+# consequence_level medium => no shift; gates from the medium row.
+
+success_model:
+  universal_backbone:
+    coherence:
+      definition: "Subsystem responsibilities and interfaces form one non-contradictory design story for the variability-management objective."
+      criteria:
+        - "Every subsystem has exactly one stated responsibility and no responsibility is orphaned"
+        - "Every interface endpoint is a declared subsystem or external actor"
+        - "No two sections of the package contradict each other about who owns a decision"
+        - "The selection rationale is consistent with the synthesized structure"
+      threshold: 0.70
+    completeness:
+      definition: "All 11 system primitives are represented for this system or explicitly marked not applicable."
+      criteria:
+        - "All 11 primitives from kernel/principles/01_system_primitives.md are addressed or waived with a reason"
+        - "Every desired outcome in the intent maps to at least one mechanism in the synthesis"
+        - "Inputs and outputs crossing the system boundary are enumerated"
+        - "Resource dependencies are named"
+      threshold: 0.70
+    internal_consistency:
+      definition: "Names, references, and claims agree across all package sections."
+      criteria:
+        - "Candidate ids referenced in selection exist in the candidate set"
+        - "Grafts recorded in selection appear in the synthesis"
+        - "Audit dimension names match the success model exactly"
+        - "Blueprint claims trace back to package fields"
+      threshold: 0.70
+    adaptability:
+      definition: "The system absorbs environment shifts through designed mechanisms rather than redesign."
+      criteria:
+        - "A named subsystem owns adaptation decisions and its inputs are defined"
+        - "Policy changes propagate without modifying more than one subsystem"
+        - "A worked walkthrough shows the system absorbing a defined environment shift"
+        - "Evolution paths name the trigger conditions that activate them"
+      threshold: 0.80
+    efficiency:
+      definition: "The objective is achieved with minimal structure; nothing exists that a simpler mechanism could replace."
+      criteria:
+        - "Each subsystem justifies its existence against a named dimension"
+        - "No interface exists whose removal would leave all flows intact"
+        - "Coordination overhead is bounded and stated for the main flows"
+        - "The design avoids duplicated capability across subsystems"
+      threshold: 0.75
+    failure_awareness:
+      definition: "Failure modes are identified per subsystem and interface, with containment wherever blast radius crosses a boundary."
+      criteria:
+        - "Each subsystem has stall, corrupt-output, and overload behavior analyzed or waived"
+        - "Each interface has a severed-edge behavior defined"
+        - "Containment mechanisms are named subsystems or interfaces, not adjectives"
+        - "At least one failure walkthrough traces detection to containment end to end"
+      threshold: 0.70
+    legibility:
+      definition: "An operator new to the system can locate control points and follow flows from the blueprint alone."
+      criteria:
+        - "Control points are enumerated with their owning subsystem"
+        - "Primary flows are traceable end to end through named subsystems"
+        - "Naming is consistent between package and blueprint"
+        - "No mechanism relies on undocumented behavior"
+      threshold: 0.70
+    implementability:
+      definition: "A downstream builder can start without re-deriving the architecture."
+      criteria:
+        - "Each subsystem is specified to the level of inputs, outputs, and owned state"
+        - "Interface contracts state what crosses each edge"
+        - "No step of the main flows depends on an unspecified capability"
+        - "The handoff manifest names every artifact a builder needs"
+      threshold: 0.70
+  project_specific_dimensions:
+    responsiveness:
+      definition: "The system reacts to environment shifts within one feedback cycle rather than accumulating lag."
+      criteria:
+        - "Detection latency of an environment shift is bounded by the sensing design"
+        - "The path from detection to policy change involves at most two subsystems"
+        - "Backpressure exists so overload degrades response time gracefully"
+      threshold: 0.70
+    resilience:
+      definition: "Component failure degrades capacity, never the whole system; recovery is a designed path."
+      criteria:
+        - "Execution is partitioned so one partition's failure cannot cascade"
+        - "A supervisor can isolate and restart a failed partition"
+        - "Recovery paths are designed and walked through, not assumed"
+        - "Loss of any single subsystem leaves a defined degraded mode"
+      threshold: 0.75
+  tradeoff_priority:
+    - adaptability
+    - resilience
+    - efficiency
+  failure_conditions:
+    - "The system requires human intervention more than once per adaptation cycle under normal variability"
+    - "A single execution cell failure halts all throughput"
+    - "Operators cannot determine from the blueprint which control point to use during an incident"
+  pass_logic:
+    evidence_floor: 0.50
+    uncertainty_ceiling: 0.35
+    watch_margin: 0.05

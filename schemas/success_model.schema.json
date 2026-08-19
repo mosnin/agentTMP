@@ -1,0 +1,111 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SuccessModel",
+  "description": "Project success model. Produced by Phase 02. Every dimension carries its own rubric criteria and pass gates so audit scoring is reproducible. See audits/confidence_vector.md for the scoring procedure.",
+  "type": "object",
+  "required": ["success_model"],
+  "additionalProperties": false,
+  "definitions": {
+    "dimension_spec": {
+      "type": "object",
+      "required": ["definition", "criteria", "threshold"],
+      "additionalProperties": false,
+      "properties": {
+        "definition": {
+          "type": "string",
+          "minLength": 10,
+          "description": "What this dimension means for THIS project, in one or two sentences."
+        },
+        "criteria": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 8,
+          "items": { "type": "string", "minLength": 10 },
+          "description": "Rubric checklist. Each criterion is judged met (1.0), partial (0.5), or not met (0.0). Dimension score = mean of criterion values."
+        },
+        "threshold": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 0.95,
+          "description": "Minimum passing score, derived per runtime/threshold_logic.md."
+        },
+        "evidence_floor": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Optional per-dimension override of pass_logic.evidence_floor."
+        },
+        "uncertainty_ceiling": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Optional per-dimension override of pass_logic.uncertainty_ceiling."
+        }
+      }
+    }
+  },
+  "properties": {
+    "success_model": {
+      "type": "object",
+      "required": ["universal_backbone", "tradeoff_priority", "pass_logic"],
+      "additionalProperties": false,
+      "properties": {
+        "universal_backbone": {
+          "type": "object",
+          "required": [
+            "coherence",
+            "completeness",
+            "internal_consistency",
+            "adaptability",
+            "efficiency",
+            "failure_awareness",
+            "legibility",
+            "implementability"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "coherence": { "$ref": "#/definitions/dimension_spec" },
+            "completeness": { "$ref": "#/definitions/dimension_spec" },
+            "internal_consistency": { "$ref": "#/definitions/dimension_spec" },
+            "adaptability": { "$ref": "#/definitions/dimension_spec" },
+            "efficiency": { "$ref": "#/definitions/dimension_spec" },
+            "failure_awareness": { "$ref": "#/definitions/dimension_spec" },
+            "legibility": { "$ref": "#/definitions/dimension_spec" },
+            "implementability": { "$ref": "#/definitions/dimension_spec" }
+          }
+        },
+        "project_specific_dimensions": {
+          "type": "object",
+          "additionalProperties": { "$ref": "#/definitions/dimension_spec" },
+          "propertyNames": { "pattern": "^[a-z][a-z0-9_]*$" }
+        },
+        "tradeoff_priority": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" },
+          "description": "Dimension names, highest priority first. Drives threshold bumps and comparative weighting."
+        },
+        "failure_conditions": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 10 },
+          "description": "Project-level outcomes that mean failure regardless of dimension scores."
+        },
+        "pass_logic": {
+          "type": "object",
+          "required": ["evidence_floor", "uncertainty_ceiling"],
+          "additionalProperties": false,
+          "properties": {
+            "evidence_floor": { "type": "number", "minimum": 0, "maximum": 1 },
+            "uncertainty_ceiling": { "type": "number", "minimum": 0, "maximum": 1 },
+            "watch_margin": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 0.2,
+              "description": "Scores within this margin above threshold get status 'watch' instead of 'pass'. Default 0.05."
+            }
+          }
+        }
+      }
+    }
+  }
+}

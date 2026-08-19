@@ -1,8 +1,0 @@
-
-handoff:
-  downstream_targets:
-    - builder_layer
-    - operations_layer
-  required_artifacts:
-    - final_system_package.yaml
-    - system_blueprint.md
